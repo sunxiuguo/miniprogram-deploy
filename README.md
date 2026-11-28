@@ -9,9 +9,9 @@
 
 ### **安装 / Installation**
 
-**版本提示：npm `0.1.2` 在缺少配置时会打印错误，但 `doctor` 仍可能以退出码 `0` 结束，也不支持下文仅下载构建产物的 CI 用法。需要让 CI 正确识别失败，或不带源码和 Git 历史就上传构建产物，请用下面固定提交的源码构建。**
+**版本提示：npm `0.1.2` 在干净的环境里可能因缺少 `tslib` 而无法启动。若能启动，缺少配置时 `doctor` 仍可能以退出码 `0` 结束。该版本也不支持下文仅下载构建产物的 CI 用法。需要让 CI 正确识别失败，或不带源码和 Git 历史就上传构建产物，请用下面固定提交的源码构建。**
 
-**Version note: npm `0.1.2` can print a missing-configuration error while `doctor` still exits with `0`. It also does not support the artifact-only CI workflow below. To make CI detect failures, or to upload a built artifact without a source checkout and Git history, build the pinned source commit below.**
+**Version note: npm `0.1.2` can fail to start in a clean environment because `tslib` is missing. If it starts, `doctor` can still exit with `0` after reporting a missing configuration. This version also lacks the artifact-only CI workflow below. To make CI detect failures, or to upload a built artifact without a source checkout and Git history, build the pinned source commit below.**
 
 #### 使用修复后的源码 / Build the source with fixes
 
@@ -22,8 +22,8 @@ The example uses a POSIX shell. The wrapper tests pass on Node.js 22 and 24; rea
 ```sh
 git clone https://github.com/sunxiuguo/miniprogram-deploy.git miniprogram-deploy-source
 cd miniprogram-deploy-source
-git checkout --detach 5e464f84ccafeab89ddc1af0d619b63998bb994a
-npm ci
+git checkout --detach 822d7f22d160c46830f806da16b7026420d627ca
+npm ci --ignore-scripts
 npm test
 MINIPROGRAM_DEPLOY_CLI="$(pwd)/bin/index.js"
 ```
