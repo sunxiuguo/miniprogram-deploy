@@ -159,6 +159,12 @@ npm install -g miniprogram-deploy@0.1.2
 4. SDK 报告鉴权错误：检查管理员配置的代码上传密钥和 IP 白名单。不要将私钥、访问令牌或完整敏感日志提交到仓库或 issue。
    The SDK reports an authentication error: check the administrator-configured upload key and IP allowlist. Never commit private keys or access tokens, or paste sensitive logs into issues.
 
+### 上传压缩设置 / Upload minification
+
+此分支的 `upload` 会读取构建产物 `project.config.json` 的 `setting`，再把微信 CI SDK 的总开关固定为 `minify: true`。因此在产物里设置 `setting.minify: false` 不会关闭该总开关；微信开发者工具使用的 `minified` 也不会被这个 CLI 转换成 SDK 的 `minify`。其他配置字段会传给 SDK，实际构建结果取决于所用 SDK，不要仅凭本地开发者工具的压缩设置推断上传包行为。
+
+On this branch, `upload` passes the built artifact's `project.config.json` settings to the WeChat CI SDK, then sets its aggregate flag to `minify: true`. Setting `setting.minify: false` in the artifact does not disable that flag, and this CLI does not translate the DevTools field `minified` into `minify`. Other settings are forwarded to the SDK. Do not infer the uploaded build's minification behavior from DevTools settings alone.
+
 ### 本地测试 / Local tests
 
 ```sh
