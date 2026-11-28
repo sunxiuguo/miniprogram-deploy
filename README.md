@@ -9,9 +9,9 @@
 
 ### **安装 / Installation**
 
-**版本提示：npm 上的 `0.1.2` 不包含本文所述的退出状态和异步错误处理修复。截至 2026-10-05，这些修复已合入 GitHub，但尚未发布到 npm。需要这些修复时，请使用下方经过测试的固定提交源码构建步骤。**
+**版本提示：npm `0.1.2` 在缺少配置时会打印错误，但 `doctor` 仍可能以退出码 `0` 结束，也不支持下文仅下载构建产物的 CI 用法。需要让 CI 正确识别失败，或不带源码和 Git 历史就上传构建产物，请用下面固定提交的源码构建。**
 
-**Version note: npm `0.1.2` does not include the exit-status and asynchronous error-handling fixes described here. As of 2026-10-05, those fixes are merged on GitHub but have not been released to npm. To use them, build the tested, pinned source commit below.**
+**Version note: npm `0.1.2` can print a missing-configuration error while `doctor` still exits with `0`. It also does not support the artifact-only CI workflow below. To make CI detect failures, or to upload a built artifact without a source checkout and Git history, build the pinned source commit below.**
 
 #### 使用修复后的源码 / Build the source with fixes
 
@@ -22,7 +22,7 @@ The example uses a POSIX shell. The wrapper tests pass on Node.js 22 and 24; rea
 ```sh
 git clone https://github.com/sunxiuguo/miniprogram-deploy.git miniprogram-deploy-source
 cd miniprogram-deploy-source
-git checkout --detach a8608cc30c8648432aa3931b70816774acc2518c
+git checkout --detach 5e464f84ccafeab89ddc1af0d619b63998bb994a
 npm ci
 npm test
 MINIPROGRAM_DEPLOY_CLI="$(pwd)/bin/index.js"
@@ -154,8 +154,8 @@ npm install -g miniprogram-deploy@0.1.2
    Configuration validation fails: run `miniprogram-deploy doctor` from your project root and fix the reported fields in `mp-deploy.config.json`. Run `miniprogram-deploy init` first if the file does not exist.
 2. 找不到项目配置：确认 `projectPath` 指向构建产物中 `project.config.json` 所在目录，并在上传前完成小程序构建。相对路径按命令的当前工作目录解析。
    Project configuration is missing: build the mini program first and point `projectPath` to the directory containing the generated `project.config.json`. Relative paths are resolved from the command's working directory.
-3. 版本或备注读取失败：当前分支仅在 `version` 未填或为空时读取当前工作目录的 `package.json`，仅在 `desc` 未填或为空时读取最近的 Git 提交。仅下载构建产物的 CI 任务可在 `mp-deploy.config.json` 中同时指定非空 `version` 和 `desc`；仍需正确配置 `projectPath` 和上传密钥。这不适用于 npm `0.1.2` 或上方固定的旧源码提交。
-   Version or description lookup fails: this branch reads the working directory's `package.json` only if `version` is omitted or empty, and the latest Git commit only if `desc` is omitted or empty. A CI job that only downloads build artifacts can set both to non-empty values in `mp-deploy.config.json`; it still needs the correct `projectPath` and upload key. This does not apply to npm `0.1.2` or the earlier source commit pinned above.
+3. 版本或备注读取失败：当前分支仅在 `version` 未填或为空时读取当前工作目录的 `package.json`，仅在 `desc` 未填或为空时读取最近的 Git 提交。仅下载构建产物的 CI 任务可在 `mp-deploy.config.json` 中同时指定非空 `version` 和 `desc`；仍需正确配置 `projectPath` 和上传密钥。这适用于上方固定的源码提交，不适用于 npm `0.1.2`。
+   Version or description lookup fails: this branch reads the working directory's `package.json` only if `version` is omitted or empty, and the latest Git commit only if `desc` is omitted or empty. A CI job that only downloads build artifacts can set both to non-empty values in `mp-deploy.config.json`; it still needs the correct `projectPath` and upload key. This works with the source commit pinned above, not with npm `0.1.2`.
 4. SDK 报告鉴权错误：检查管理员配置的代码上传密钥和 IP 白名单。不要将私钥、访问令牌或完整敏感日志提交到仓库或 issue。
    The SDK reports an authentication error: check the administrator-configured upload key and IP allowlist. Never commit private keys or access tokens, or paste sensitive logs into issues.
 
